@@ -1,5 +1,6 @@
 import { STATUSES } from "../db/schema";
 import { isMaintainer, type Viewer } from "../http";
+import { isClosed } from "../lib/read-only";
 import { ISSUE_STATUSES, LIMITS, type CommentItem, type RequestDetail } from "../services/requests";
 import { Field, Labels, STATUS_LABELS, StatusBadge, Time, VoteButton } from "./components";
 import { CsrfField, Layout } from "./layout";
@@ -25,7 +26,7 @@ interface PageProps {
 export function RequestPage(props: PageProps) {
   const { req, viewer } = props;
   const path = `/requests/${req.id}`;
-  const canEdit = viewer?.id === req.authorId && !viewer.banned;
+  const canEdit = !isClosed() && viewer?.id === req.authorId && !viewer.banned;
   return (
     <Layout title={req.title} viewer={viewer} csrf={props.csrf} htmx path={path} canonical={props.canonical} description={props.description} noindex={req.hidden}>
       <a href="/" class="btn-link">
@@ -153,7 +154,7 @@ export function MoreComments(props: { requestId: number; afterId: number }) {
 
 export function CommentView(props: { comment: CommentItem; viewer: Viewer | null; csrf: string | null; locked: boolean }) {
   const { comment: c, viewer } = props;
-  const canEdit = viewer?.id === c.authorId && !viewer.banned && (!props.locked || isMaintainer(viewer));
+  const canEdit = viewer?.id === c.authorId && !viewer.banned && !isClosed() && (!props.locked || isMaintainer(viewer));
   return (
     <article id={`comment-${c.id}`} class={`py-3 ${c.hidden ? "opacity-60" : ""}`}>
       <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
@@ -214,6 +215,9 @@ export function CommentEditForm(props: { id: number; requestId: number; body: st
 }
 
 export function CommentComposer(props: { requestId: number; viewer: Viewer | null; csrf: string | null; locked: boolean; error?: string; body?: string; oob?: boolean }) {
+  if (isClosed()) {
+    return <p class="text-muted">Comments are closed.</p>;
+  }
   if (!props.viewer) {
     return (
       <p class="text-muted">

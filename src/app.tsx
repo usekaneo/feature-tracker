@@ -1,11 +1,13 @@
 import { Hono } from "hono";
 import { serveStatic } from "hono/bun";
 import { bodyLimit } from "hono/body-limit";
+import { contextStorage } from "hono/context-storage";
 import { csrf } from "hono/csrf";
 import { secureHeaders } from "hono/secure-headers";
 import { authHeaders, clientIp, loadSession, noStore, requireCsrfToken, type AppEnv, type Deps } from "./http";
 import { PUBLIC_DIR } from "./lib/assets";
 import { loggablePath } from "./lib/logger";
+import { rejectWhenClosed } from "./lib/read-only";
 import { captchaRoutes } from "./routes/captcha";
 import { authRoutes } from "./routes/auth";
 import { changelogRoutes } from "./routes/changelog";
@@ -74,6 +76,10 @@ export function createApp(deps: Deps) {
 
   app.route("/captcha", captchaRoutes());
 
+  // Views and route guards read the read-only state from the request context.
+  app.use("*", contextStorage());
+  app.post("/api/auth/sign-up/*", rejectWhenClosed);
+
   // Better Auth endpoints: OAuth callbacks, email verification and reset links.
   app.on(["GET", "POST"], "/api/auth/*", async (c) => {
     c.header("Cache-Control", "no-store");
@@ -85,6 +91,9 @@ export function createApp(deps: Deps) {
   app.use("*", csrf({ origin: appOrigin }));
   app.use("*", loadSession());
   app.use("*", requireCsrfToken());
+
+  app.on(["GET", "POST"], ["/register", "/requests/new", "/requests/:id/edit", "/comments/:id/edit"], rejectWhenClosed);
+  app.on("POST", ["/requests", "/requests/:id/vote", "/requests/:id/comments", "/comments/:id"], rejectWhenClosed);
 
   app.get("/privacy", (c) => {
     noStore(c);
