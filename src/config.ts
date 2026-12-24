@@ -57,6 +57,8 @@ export interface Config {
   changelog: ChangelogConfig | null;
   labeler: LabelerConfig | null;
   trustProxy: boolean;
+  /** Stops new accounts, requests, votes, comments and edits by everyone except maintainers. */
+  readOnly: boolean;
   backups: { directory: string; intervalMs: number; keep: number } | null;
 }
 
@@ -206,6 +208,9 @@ export function loadConfig(source: Record<string, string | undefined> = process.
   if (!Number.isInteger(backupKeep) || backupKeep < 1) problems.push("BACKUP_KEEP must be a positive integer");
   if (backupEnabled === "true" && databasePath === ":memory:") problems.push("Automatic backups require a file-backed database");
 
+  const readOnly = get("READ_ONLY") ?? "false";
+  if (!["true", "false"].includes(readOnly)) problems.push("READ_ONLY must be true or false");
+
   if (problems.length) {
     throw new Error(`Invalid configuration:\n- ${problems.join("\n- ")}`);
   }
@@ -224,6 +229,7 @@ export function loadConfig(source: Record<string, string | undefined> = process.
     changelog,
     labeler,
     trustProxy: get("TRUST_PROXY") === "true",
+    readOnly: readOnly === "true",
     backups: backupEnabled === "true" ? {
       directory: get("BACKUP_DIR") ?? join(dirname(databasePath), "backups"),
       intervalMs: backupHours * 60 * 60_000,

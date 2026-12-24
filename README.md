@@ -25,6 +25,7 @@ Configure [`.env.example`](.env.example):
 - Set `APP_URL`, `BETTER_AUTH_SECRET` (`openssl rand -hex 32`), and SMTP settings including `MAIL_FROM`.
 - Leave `MAIL_TRANSPORT` empty or set it to `smtp`. Startup checks the SMTP connection.
 - Set `TRUST_PROXY=true` only behind a proxy that overwrites `X-Forwarded-For`.
+- Set `READ_ONLY=true` to retire the board: visitors can read it but not post, vote or sign up. A banner points to GitHub Issues.
 
 ```sh
 docker build -t kaneo-feature-track .

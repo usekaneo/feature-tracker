@@ -2,6 +2,7 @@ import { raw } from "hono/html";
 import type { Child } from "hono/jsx";
 import type { Viewer } from "../http";
 import { asset } from "../lib/assets";
+import { isClosed, ISSUES_URL } from "../lib/read-only";
 
 export interface PageProps {
   title?: string;
@@ -46,6 +47,15 @@ export function Layout(props: PageProps) {
         <body hx-headers={props.csrf ? JSON.stringify({ "x-csrf-token": props.csrf }) : undefined}>
           <div class="mx-auto w-full max-w-[1080px] px-4 sm:px-6">
             <Header viewer={props.viewer} csrf={props.csrf} path={props.path} />
+            {isClosed() && (
+              <p class="mb-4 rounded-md border border-line bg-subtle px-3 py-2 text-sm">
+                Feature Track is read-only. Suggest and vote on features in{" "}
+                <a href={ISSUES_URL} class="link text-ink" rel="noopener">
+                  GitHub Issues
+                </a>
+                .
+              </p>
+            )}
             <main class="pb-16">{props.children}</main>
             <footer class="flex flex-wrap items-center gap-3 border-t border-line py-6 text-xs text-muted">
               <a href="/feed.xml" class="hover:text-ink">

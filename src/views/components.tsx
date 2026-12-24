@@ -1,4 +1,5 @@
 import type { Status } from "../db/schema";
+import { isClosed } from "../lib/read-only";
 import { formatDateTime, timeAgo } from "../lib/time";
 import { CsrfField } from "./layout";
 
@@ -72,6 +73,13 @@ export function VoteButton(props: VoteProps) {
       <span>{props.count}</span>
     </>
   );
+  if (isClosed()) {
+    return (
+      <div class={`${base} ${props.voted ? "border-accent text-accent" : "border-line text-ink"}`} title="Voting is closed">
+        {content}
+      </div>
+    );
+  }
   if (!props.signedIn) {
     return (
       <a href={`/login?next=${encodeURIComponent(props.returnTo)}`} class={`${base} ${style}`} title="Sign in to vote" data-vote>

@@ -1,5 +1,6 @@
 import { STATUSES, type Status } from "../db/schema";
 import type { Viewer } from "../http";
+import { isClosed } from "../lib/read-only";
 import type { ListItem, Sort } from "../services/requests";
 import { Labels, Pager, STATUS_LABELS, StatusBadge, Time, VoteButton } from "./components";
 import { Layout } from "./layout";
@@ -59,10 +60,12 @@ export function ListPage(props: ListProps & { canonical: string }) {
             Apply
           </button>
         </noscript>
-        <a href="/requests/new" class="btn btn-primary sm:ml-auto" aria-label="New request" aria-keyshortcuts="c">
-          <span class="sm:hidden">New</span>
-          <span class="hidden sm:inline">New request</span>
-        </a>
+        {!isClosed() && (
+          <a href="/requests/new" class="btn btn-primary sm:ml-auto" aria-label="New request" aria-keyshortcuts="c">
+            <span class="sm:hidden">New</span>
+            <span class="hidden sm:inline">New request</span>
+          </a>
+        )}
       </form>
       <Results {...props} />
     </Layout>
