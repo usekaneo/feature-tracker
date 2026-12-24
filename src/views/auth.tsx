@@ -1,3 +1,4 @@
+import { isClosed } from "../lib/read-only";
 import { jsx, type Child } from "hono/jsx";
 import { asset } from "../lib/assets";
 import { Field } from "./components";
@@ -70,9 +71,11 @@ export function LoginPage(props: { next: string; github: boolean; captcha?: bool
         </button>
       </form>
       <div class="mt-4 flex justify-between text-xs">
-        <a href={`/register${nextQs}`} class="link">
-          Create account
-        </a>
+        {!isClosed() && (
+          <a href={`/register${nextQs}`} class="link">
+            Create account
+          </a>
+        )}
         <a href="/forgot-password" class="link text-muted">
           Forgot password?
         </a>

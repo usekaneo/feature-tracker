@@ -31,6 +31,9 @@ describe("read-only mode", () => {
     expect(visitor.lastHtml).not.toContain("Sign in to vote");
     await visitor.get(`/requests/${id}`);
     expect(visitor.lastHtml).toContain("Comments are closed.");
+    await visitor.get("/login");
+    expect(visitor.lastHtml).not.toContain("/register");
+    expect(visitor.lastHtml).toContain("/forgot-password");
   });
 
   test("rejects posts, votes, comments and edits", async () => {
@@ -75,6 +78,7 @@ describe("read-only mode", () => {
     const maya = await signedIn(ctx, "maintainer");
     await maya.browser.get(`/requests/${id}`);
     expect(maya.browser.lastHtml).toContain("comment-form");
+    expect(maya.browser.lastHtml).toContain("Feature Track is read-only.");
     expect((await maya.browser.post(`/requests/${id}/comments`, { body: "Moved to GitHub" })).status).toBe(303);
     expect((await maya.browser.post(`/requests/${id}/status`, { status: "declined" })).status).toBe(303);
   });
